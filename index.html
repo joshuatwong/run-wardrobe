@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>What to wear running</title>
+<meta name="claude:search" content="A running outfit calculator. Enter temperature, wind, humidity, sky, rain or snow, run type and whether you run hot or cold, and it lists what to wear from head to feet with reasons. Where the browser allows it, a button fills in live weather for the current location. Temperature and wind units switch separately. A large weather icon and small condition icons match the choices, beside track-red controls. Also: what to wear for a run, running clothes guide, dress-my-run tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1210);--ink:light-dark(#241512,#f8ece8);--soft:light-dark(#6a5049,#cdb3ab);--rule:light-dark(#e6d6d1,#47322c);--track:light-dark(#a83721,#7d2817);--hi:#e2f032;--warn:light-dark(#ffe1d8,#54200f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+.pad{padding:28px max(5vw,16px)}
+
+#stage{display:flex;flex-direction:column;background:var(--sky);color:var(--on)}
+#stage header{padding:22px max(5vw,16px) 0;min-height:clamp(140px,18vw,170px)}
+#stage h2{font-size:clamp(32px,5vw,50px)}
+#stage p{font-size:17px;font-weight:500;margin-top:8px}
+#scene{flex:1 1 auto;display:grid;place-items:center;padding:12px 16px}
+#scene svg{display:block;width:min(100%,400px);height:210px}
+#conds{display:flex;flex-wrap:wrap;gap:12px 24px;list-style:none;margin:0;padding:12px max(5vw,16px) 24px;font-size:17px;font-weight:600}
+#conds li{display:flex;align-items:center;gap:8px}
+#conds svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+#controls{background:var(--track);color:#fff;display:grid;gap:20px;align-content:start}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:30px}
+fieldset{border:0;margin:0;padding:0}
+legend,.lab{font-weight:600;padding:0;margin-bottom:6px;display:flex;justify-content:space-between;width:100%}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts label{position:relative;flex:1 1 auto}
+.opts input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opts span{display:grid;place-items:center;min-height:44px;padding:4px 12px;border:1.5px solid #ffffff80;border-radius:6px;font-weight:500;text-align:center}
+.opts input:checked+span{background:#fff;color:#7a2413;border-color:#fff;font-weight:600}
+.opts input:focus-visible+span,input:focus-visible,button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.even{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.unit{flex:none}.unit span{min-width:52px}.top .lab{width:auto;margin:0;gap:10px;font-size:18px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hi);cursor:pointer}
+#live button{width:100%;min-height:48px;border:0;border-radius:6px;background:var(--hi);color:#241512;font:600 17px/1.2 Barlow,sans-serif;cursor:pointer}
+#live button:disabled{opacity:.7;cursor:wait}
+#live p{font-size:14px;margin-top:6px}#live a{color:inherit}
+#live #livemsg{font-size:16px;font-weight:600}#livemsg:empty{display:none}
+.temp{display:flex;align-items:center;gap:8px;margin-top:8px}
+.temp input{flex:1;width:0;height:72px;border:0;border-radius:6px;background:#fff;color:#241512;font:700 52px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-align:center;appearance:textfield;-moz-appearance:textfield}
+.temp input::-webkit-inner-spin-button{display:none;-webkit-appearance:none}
+.temp button{width:52px;height:72px;border:1.5px solid #ffffff80;border-radius:6px;background:none;color:#fff;font:600 28px/1 Barlow,sans-serif;cursor:pointer}
+
+.inner{max-width:1240px;margin:auto}
+.inner>h2{font-size:36px;margin-bottom:16px}
+#alerts:not(:empty){display:grid;gap:8px;margin-bottom:24px}
+#alerts p{background:var(--warn);padding:12px 16px;border-radius:6px;font-weight:500}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:40px;margin:0;padding:0;list-style:none}
+#list li{border-top:1.5px solid var(--rule);padding:14px 0 18px;display:grid;align-content:start}
+#list h3{font-size:25px}
+#list small{font-size:14px;color:var(--soft);font-weight:600}
+#list p{color:var(--soft);margin-top:3px}
+#why{border-top:1.5px solid var(--rule)}
+.row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;padding:7px 0}
+.row div{height:20px;position:relative;background:var(--rule);border-radius:3px}
+.row div b{position:absolute;top:0;bottom:0;border-radius:3px;min-width:3px}
+.row strong{text-align:right;font:700 22px/1 "Barlow Condensed",sans-serif}
+.up{background:#e0602f}.down{background:#3f8fd0}.tot{background:var(--ink)}
+.note{color:var(--soft);max-width:68ch;margin-top:16px;font-size:15px}
+@media(min-width:680px){
+ main{grid-template-columns:minmax(0,1fr) minmax(320px,440px)}
+ #stage{position:sticky;top:0;align-self:start;height:100vh;min-height:560px}
+ #scene svg{height:min(44vh,360px)}
+}
+</style>
+</head>
+<body>
+<main>
+ <section id="stage">
+  <header aria-live="polite"><h2 id="headline"></h2><p id="sub"></p></header>
+  <div id="scene"></div>
+  <ul id="conds" aria-label="Selected conditions"></ul>
+ </section>
+ <section id="controls" class="pad">
+  <h1>What to wear running</h1>
+  <div id="live" hidden>
+   <button id="locate">Use weather at my location</button>
+   <p id="livemsg" role="status"></p>
+   <p>Sends your approximate location to <a href="https://open-meteo.com/">Open-Meteo</a>, which provides the weather data.</p>
+  </div>
+  <div>
+   <div class="top"><label class="lab" for="temp">Temperature</label><div class="opts unit" id="tunits" role="radiogroup" aria-label="Temperature unit"></div></div>
+   <div class="temp"><button id="minus" aria-label="One degree colder">−</button><input id="temp" type="number" inputmode="text" step="1"><button id="plus" aria-label="One degree warmer">+</button></div>
+   <input id="tempr" type="range" step="1" aria-label="Temperature slider">
+  </div>
+  <div><div class="top"><label class="lab" for="wind">Wind <output id="windo"></output></label><div class="opts unit" id="wunits" role="radiogroup" aria-label="Wind unit"></div></div><input id="wind" type="range" min="0" step="1"></div>
+  <div id="groups" style="display:grid;gap:20px"></div>
+  <div><label class="lab" for="hum">Humidity <output id="humo"></output></label><input id="hum" type="range" min="0" max="100" step="5"></div>
+ </section>
+</main>
+<section class="pad"><div class="inner">
+ <h2>Head to feet</h2>
+ <div id="alerts" role="status"></div>
+ <ul id="list"></ul>
+</div></section>
+<section class="pad" id="why"><div class="inner">
+ <h2 id="whyh"></h2>
+ <div id="steps"></div>
+ <p class="note">Wind chill and heat index use the US National Weather Service formulas. The sun, rain, effort and personal adjustments are rules of thumb: runners usually dress for about 10 to 20°F (6 to 11°C) warmer than it is. Expect to feel slightly cool for the first ten minutes. If the result is off for you, change how you usually feel.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const G=[
+ ['sky','Sky',[['sun','Sunny'],['cloud','Cloudy'],['night','Night']]],
+ ['wet','Rain or snow',[['dry','Dry'],['light','Light rain'],['heavy','Heavy rain'],['snow','Snow']]],
+ ['run','Type of run',[['easy','Easy'],['long','Long'],['tempo','Tempo'],['intervals','Intervals'],['race','Race'],['trail','Trail']]],
+ ['pref','You usually feel',[['cold','Cold'],['normal','Average'],['hot','Hot']]]
+];
+const EFFORT={easy:10,long:9,tempo:15,intervals:12,race:17,trail:10};
+
+/* All sums are in °F and mph; only the display converts. */
+function chill(t,v){
+ const f=x=>Math.min(0,35.74+.6215*x-35.75*v**.16+.4275*x*v**.16-x);
+ if(v<3||t>=70)return 0;
+ return t<=50?f(t):f(50)*(70-t)/20; // fade out above the formula's 50°F limit
+}
+function heat(t,h){
+ if(t<70)return 0;
+ const s=(t+.5*(t+61+(t-68)*1.2+h*.094))/2;
+ if(s<80)return s-t;
+ let x=-42.379+2.04901523*t+10.14333127*h-.22475541*t*h-.00683783*t*t-.05481717*h*h+.00122874*t*t*h+.00085282*t*h*h-.00000199*t*t*h*h;
+ if(h<13&&t<=112)x-=(13-h)/4*Math.sqrt((17-Math.abs(t-95))/17);
+ if(h>85&&t<=87)x+=(h-85)/10*(87-t)/5;
+ return x-t;
+}
+
+function advise(s){
+ const wc=chill(s.t,s.w),hi=Math.min(heat(s.t,s.h),Math.max(0,140-s.t)),feels=s.t+wc+hi;
+ const rain=s.wet==='light'||s.wet==='heavy',snow=s.wet==='snow',night=s.sky==='night';
+ const sun=s.sky==='sun'?(s.wet==='dry'?6:2):0;
+ const wetF=Math.max(0,Math.min(1,(75-s.t)/20));
+ const wet=-({dry:0,light:4,heavy:7,snow:2}[s.wet])*wetF;
+ const eff=EFFORT[s.run],pref={cold:-6,normal:0,hot:6}[s.pref];
+ const D=feels+sun+wet+eff+pref, E=feels+wet+pref+eff*.3+sun/2;
+ const L=[],o={};
+ const add=(slot,name,why)=>L.push({slot,name,why});
+
+ o.shell=(s.wet==='light'&&D<62)?'rain':(s.wet==='heavy'&&D<70)?'rain':(snow&&D<52)?'snow':(s.w>=15&&D<52)||D<22?'wind':'';
+ o.mid=D<38&&!(o.shell&&D>=30);
+ o.base=D>=70?'singlet':D>=57?'tee':D>=46?'long':'warm';
+ o.bottom=D>=54?'shorts':D>=47?'capri':D>=30?'tights':D>=12?'thermal':'double';
+ o.hands=E<16?'mitts':E<32?'thick':E<46?'light':'';
+ o.head=E<8?'balaclava':E<34?'beanie':E<43?'band':'';
+ o.cap=!o.head||o.head==='band'?(rain||snow||(s.sky==='sun'&&feels>=50)):false;
+ o.neck=E<24&&o.head!=='balaclava';
+ o.glasses=s.sky==='sun'; o.lamp=night;
+
+ if(o.head==='balaclava')add('Head','Beanie and balaclava','Covers cheeks, nose and ears, where frostbite starts.');
+ if(o.head==='beanie')add('Head','Beanie','Thin and wicking. Pocket it if you overheat.');
+ if(o.head==='band')add('Head','Ear warmer headband','Protects your ears but lets heat escape.');
+ if(o.cap)add('Head',o.head?'Brimmed cap under the headband':'Light cap',rain||snow?'The brim keeps '+(snow?'snow':'rain')+' out of your eyes.':'Shades your face and soaks up sweat.');
+ if(o.glasses)add('Eyes','Sunglasses',snow?'Fresh snow reflects a lot of glare.':'Cuts glare and squinting.');
+ if(o.neck)add('Neck','Neck gaiter','Pull it over your mouth when the air stings.');
+ add(o.mid||o.shell?'Base layer':'Top',{singlet:'Singlet or tank',tee:'Short-sleeve tee',long:'Light long-sleeve top',warm:'Warm long-sleeve base layer'}[o.base],
+  {singlet:'As little fabric as you are happy in. Light colors help in sun.',tee:'Technical fabric, not cotton.',long:'Push the sleeves up once you warm up.',warm:'Close-fitting merino or brushed synthetic, never cotton.'}[o.base]);
+ if(o.mid)add('Mid layer',D<12?'Fleece half-zip':'Light half-zip','The zip lets you dump heat without stopping.');
+ if(o.shell==='rain')add('Outer layer',s.wet==='heavy'?'Waterproof running jacket':'Water-resistant jacket',s.wet==='heavy'?'Taped seams and a hood. Breathability matters as much as waterproofing.':'Enough for showers, and it breathes better than a full waterproof.');
+ if(o.shell==='snow')add('Outer layer','Water-resistant shell','Stops snow melting into your layers.');
+ if(o.shell==='wind')add('Outer layer',D<35?'Windproof jacket':'Wind vest or light jacket',s.w>=15?'Wind strips heat quickly. Head out into it and come home with it behind you.':'Traps warmth over your layers in deep cold.');
+ if(o.hands)add('Hands',{light:'Light gloves',thick:'Insulated gloves',mitts:'Mittens over liner gloves'}[o.hands],{light:'Easy to stash when your hands warm up.',thick:'Fingers cool fast even when your core is warm.',mitts:'Fingers sharing space stay warmer.'}[o.hands]+(rain?' Pick a water-resistant pair.':''));
+ add('Legs',{shorts:'Shorts',capri:'Three-quarter tights',tights:'Full tights',thermal:'Thermal tights',double:'Thermal tights and wind pants'}[o.bottom],
+  {shorts:rain?'Bare skin dries faster than wet fabric.':'Your legs make plenty of their own heat.',capri:'Shorts also work if your knees do not mind the cold.',tights:rain?'Snug fabric will not flap or sag when wet.':'Keeps knees and calves warm.',thermal:'Brushed lining. A wind-blocking front panel is ideal.',double:'Two layers, with windproof briefs or a liner underneath.'}[o.bottom]);
+ add('Socks',E<34?'Merino crew socks':rain||snow?'Thin merino socks':'Light synthetic socks',E<34?'Cover the gap between tights and shoes.':rain||snow?'Merino stays warm when wet. Thick socks just hold water.':'Wicking fabric prevents blisters.');
+ const icy=snow||(rain&&s.t<=34);
+ add('Shoes',icy?'Trail shoes, or road shoes with traction cleats':s.run==='trail'?'Trail shoes':s.run==='race'?'Race shoes you have already run in':s.run==='tempo'||s.run==='intervals'?'Light, responsive trainers':s.run==='long'?'Your most cushioned trainers':'Everyday trainers',
+  icy?'Grip matters more than weight today.':rain?'Check the tread, and avoid mesh-heavy pairs in puddles.':s.run==='trail'?'Lugs for grip and a firmer toe.':s.run==='race'?'Nothing new on race day.':s.run==='long'?'Comfort counts most late in the run.':'Standard mesh uppers are fine.');
+ if(night)add('Be seen','Headlamp and reflective vest','Put reflective bands on ankles or wrists too: movement is what drivers notice.');
+ if(s.sky==='sun'&&s.t>=45||s.sky==='sun'&&snow)add('Skin','Sunscreen','Broad spectrum, SPF 30 or higher, on face, ears and neck.');
+ if(rain||s.run==='long'||s.run==='race'||feels>=80)add('Skin','Anti-chafe balm','Thighs, underarms and anywhere a seam or bra band rubs.');
+ if(s.run==='long'||feels>=78)add('Carry','Water'+(s.run==='long'?' and fuel':''),feels>=78?'Drink early in this heat, and add electrolytes past an hour.':'A belt or soft flask. Take some fuel if you will be out beyond 75 to 90 minutes.');
+ if(s.run==='race'&&D<74)add('Before the start','Old layer you can throw away','Stay warm in the corral, then drop it at the gun.');
+ if(s.run==='intervals'&&D<66)add('Between reps','Extra warm layer','You cool down fast while standing around. Leave it by the track.');
+ if(rain||snow||(feels<32))add('Afterwards','Dry clothes to change into','You chill quickly once you stop, so change right away.');
+
+ const A=[],T=x=>fmt(x);
+ if(feels<=-18)A.push(`It feels like ${T(feels)}. Exposed skin can get frostbite in about 30 minutes or less. The treadmill is a good choice today.`);
+ else if(feels<=0)A.push(`It feels like ${T(feels)}. Cover all skin, stay close to home and keep it short.`);
+ if(rain&&s.t<=34)A.push('Rain this close to freezing can turn to ice. Check the ground before you commit to pace.');
+ else if(rain&&s.t<50)A.push('Cold rain chills you faster than dry snow. Plan a loop that lets you cut the run short.');
+ if(snow&&s.t>40)A.push(`Snow is unusual at ${T(s.t)}. Check the temperature, or choose rain.`);
+ if(feels>=103)A.push(`It feels like ${T(feels)}. Heat exhaustion and heat stroke are real risks. Run indoors or wait for a cooler hour.`);
+ else if(feels>=88)A.push(`It feels like ${T(feels)}. Slow down, seek shade, and stop if you feel dizzy or chilled.`);
+ const steps=[[s.t,'Air temperature'],[wc,'Wind'],[hi,'Humidity'],[sun,'Sun'],[wet,snow?'Snow':'Rain'],[eff,{easy:'Easy effort',long:'Long run effort',tempo:'Tempo effort',intervals:'Interval effort',race:'Race effort',trail:'Trail effort'}[s.run]],[pref,s.pref==='hot'?'You run hot':'You run cold']];
+ return{L,A,o,D,feels,steps};
+}
+
+let s={t:38,w:10,h:60,sky:'sun',wet:'dry',run:'easy',pref:'normal',u:/^en-US|^en$/.test(navigator.language)?'F':'C'};
+s.wu=s.u==='F'?'mph':'kmh';
+const KEY='run-wear-1';
+const clean=d=>{ // accept only known values
+ if(!d||typeof d!=='object')return;
+ for(const [k,lo,hi] of [['t',-40,115],['w',0,40],['h',0,100]])if(Number.isFinite(d[k]))s[k]=Math.min(hi,Math.max(lo,d[k]));
+ for(const [k,,v] of G)if(v.some(x=>x[0]===d[k]))s[k]=d[k];
+ if(d.u==='F'||d.u==='C'){s.u=d.u;s.wu=d.u==='F'?'mph':'kmh'} // older saves had one shared unit
+ if(d.wu==='mph'||d.wu==='kmh')s.wu=d.wu;
+};
+try{clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const toU=f=>s.u==='F'?f:(f-32)*5/9, fromU=x=>s.u==='F'?x:x*9/5+32;
+const num=f=>{const n=Math.round(toU(f))||0;return n<0?'−'+-n:''+n};
+const fmt=f=>num(f)+'°'+s.u;
+
+const radios=(k,opts)=>opts.map(([v,l])=>`<label><input type="radio" name="${k}" id="${k}-${v}" value="${v}"><span>${l}</span></label>`).join('');
+$('tunits').innerHTML=radios('u',[['F','°F'],['C','°C']]);
+$('wunits').innerHTML=radios('wu',[['mph','mph'],['kmh','km/h']]);
+const wk=()=>s.wu==='mph'?1:1.609344;
+const windText=()=>{const n=Math.round(s.w*wk());return n?n+(s.wu==='mph'?' mph':' km/h'):'Calm'};
+$('groups').innerHTML=G.map(([k,l,o])=>`<fieldset><legend>${l}</legend><div class="opts even" style="--n:${o.length===4?2:3}">${radios(k,o)}</div></fieldset>`).join('');
+
+/* Big weather icon: sky choice, with a cloud and drops or flakes over it when wet. */
+function weather(){
+ const wet=s.wet!=='dry',n=s.sky==='night';
+ const sun=`<g stroke="#ffcf1f" stroke-width="9" stroke-linecap="round">${[...Array(8)].map((_,i)=>`<path d="M0-58V-74" transform="rotate(${i*45})"/>`).join('')}</g><circle r="44" fill="#ffd93b"/>`;
+ const moon=`<path d="M14-52A54 54 0 1 0 52 22 44 44 0 0 1 14-52Z" fill="#fff0b3"/>`;
+ const star=(x,y,k)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-10L3-3 10 0 3 3 0 10-3 3-10 0-3-3Z" fill="#fff"/>`;
+ const cloud=c=>`<path d="M58 150a36 36 0 0 1 2-72 52 52 0 0 1 99-13 42 42 0 0 1 27 85z" fill="${c}"/>`;
+ let x='';
+ if(s.sky==='sun')x+=wet?`<g transform="translate(172 62) scale(.8)">${sun}</g>`:`<g transform="translate(120 110) scale(1.3)">${sun}</g>`;
+ if(n)x+=(wet?`<g transform="translate(174 54) scale(.8)">${moon}</g>`:`<g transform="translate(112 112) scale(1.45)">${moon}</g>`+star(176,66,1.3)+star(206,112,.8))+star(40,40,.9);
+ if(!wet&&s.sky==='cloud')x+=`<g transform="translate(62 -8) scale(.8)">${cloud(n?'#7f8bbd':'#dfe7ec')}</g><g transform="translate(-14 30)">${cloud('#fff')}</g>`;
+ if(wet){
+  x+=cloud(s.wet==='heavy'?(n?'#8390c4':'#5f6f7d'):n?'#a9b4dc':'#fff');
+  const drop=(a,b)=>`<path d="M${a} ${b}l-8 24" stroke="${n?'#8fd0ff':'#1767a8'}" stroke-width="8" stroke-linecap="round"/>`;
+  const flake=(a,b)=>`<g transform="translate(${a} ${b})" stroke="${n?'#fff':'#1767a8'}" stroke-width="4" stroke-linecap="round"><path d="M0-12V12M-10-6L10 6M-10 6L10-6"/></g>`;
+  if(s.wet==='light')x+=[80,124,168].map(a=>drop(a,166)).join('');
+  if(s.wet==='heavy')x+=[64,96,128,160,192].map(a=>drop(a,164)).join('')+[76,108,140,172].map(a=>drop(a,202)).join('');
+  if(s.wet==='snow')x+=[76,124,172].map(a=>flake(a,178)).join('')+[100,148].map(a=>flake(a,210)).join('');
+ }
+ return x;
+}
+const ICON={
+ temp:'<path d="M10 14V5a2.5 2.5 0 0 1 5 0v9a4.5 4.5 0 1 1-5 0zM12.5 9v8"/>',
+ wind:'<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
+ hum:'<path d="M12 3s6.5 7 6.5 11.500a6.500 6.500 0 0 1-13 0C5.500 10 12 3 12 3z"/>',
+ easy:'<path d="M3 8v9h18c0-3-2-4-5-4.500L11 7 8 9.500 3 8zM12 11l1.500-1.500"/>',
+ long:'<path d="M8 3L3 21M16 3l5 18M12 4v3M12 11v3M12 18v3"/>',
+ tempo:'<path d="M4 18a9 9 0 1 1 16 0M12 14l4-5M12 14h.01"/>',
+ intervals:'<path d="M4 11a7 7 0 0 1 12-5l3 3M19 4v5h-5M20 13a7 7 0 0 1-12 5l-3-3M5 20v-5h5"/>',
+ race:'<path d="M5 21V4h14l-3 4.500 3 4.500H5"/>',
+ trail:'<path d="M2 19L9 6l4.500 8L16 10l6 9z"/>'
+};
+function scene(){
+ const n=s.sky==='night',wet=s.wet!=='dry';
+ const st=$('stage').style;
+ st.setProperty('--sky',n?'#1c2554':wet?'#a9bac6':s.sky==='sun'?'#7cc8f2':'#b4c3cd');st.setProperty('--on',n?'#fff':'#14202b');
+ const name=(k)=>G.find(g=>g[0]===k)[2].find(v=>v[0]===s[k])[1];
+ const sky=wet?`${name('sky')}, ${name('wet').toLowerCase()}`:name('sky');
+ $('scene').innerHTML=`<svg viewBox="0 0 240 240" role="img" aria-label="${sky}">${weather()}</svg>`;
+ $('conds').innerHTML=[['temp',fmt(s.t)],['wind',windText()],['hum',s.h+'% humidity'],[s.run,name('run')+(s.run==='race'||s.run==='intervals'?'':' run')]]
+  .map(([i,l])=>`<li><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg>${l}</li>`).join('');
+}
+
+function render(skip){
+ const r=advise(s),o=r.o;
+ $('temp').min=$('tempr').min=Math.round(toU(-40));$('temp').max=$('tempr').max=Math.round(toU(115));
+ if(skip!=='temp')$('temp').value=Math.round(toU(s.t));
+ if(skip!=='tempr')$('tempr').value=Math.round(toU(s.t));
+ const k=wk();
+ $('wind').max=Math.round(40*k);if(skip!=='wind')$('wind').value=Math.round(s.w*k);
+ $('windo').textContent=windText();
+ $('hum').value=s.h;$('humo').textContent=s.h+'%';
+ for(const g of ['u','wu',...G.map(g=>g[0])])$(g+'-'+s[g]).checked=true;
+ const top=o.shell?({rain:'Rain jacket',snow:'Shell',wind:r.D<35?'Windproof jacket':'Wind vest'}[o.shell]):o.mid?'Two layers':{singlet:'Singlet',tee:'Tee',long:'Long sleeves',warm:'Warm long sleeves'}[o.base];
+ const bits=[top,{shorts:'shorts',capri:'three-quarter tights',tights:'tights',thermal:'thermal tights',double:'wind pants'}[o.bottom]];
+ if(o.hands)bits.push({light:'light gloves',thick:'warm gloves',mitts:'mittens'}[o.hands]);
+ $('headline').textContent=bits.length>2?`${bits[0]}, ${bits[1]} and ${bits[2]}`:bits.join(' and ');
+ $('sub').textContent=`Feels like ${fmt(r.feels)}. Dress for ${fmt(r.D)} once you are moving.`;
+ scene();
+ $('alerts').innerHTML=r.A.map(a=>`<p>${a}</p>`).join('');
+ $('list').innerHTML=r.L.map(i=>`<li><small>${i.slot}</small><h3>${i.name}</h3><p>${i.why}</p></li>`).join('');
+ $('whyh').textContent=`Why dress for ${fmt(r.D)}`;
+ // Cumulative values are rounded first, so the shown steps always add up.
+ let c=0;const R=f=>Math.round(toU(f)),rows=[];
+ r.steps.forEach(([d,l],i)=>{const p=c;c+=d;if(!i)rows.push([l,null,c]);else{const diff=R(c)-R(p);if(diff)rows.push([l,p,c,diff])}});
+ rows.push(['Dress for',null,c]);
+ const all=rows.flatMap(x=>[x[1]??x[2],x[2]]),lo=Math.min(...all)-12,hi=Math.max(...all)+3,pc=v=>(v-lo)/(hi-lo)*100;
+ $('steps').innerHTML=rows.map(([l,p,q,d])=>{const f=p===null?lo:Math.min(p,q),t=p===null?q:Math.max(p,q);
+  return`<div class="row"><span>${l}</span><div><b class="${p===null?'tot':d>0?'up':'down'}" style="left:${pc(f)}%;width:${pc(t)-pc(f)}%"></b></div><strong>${p===null?num(q)+'°':(d>0?'+':'−')+Math.abs(d)+'°'}</strong></div>`}).join('');
+ try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+}
+const setT=(v,skip)=>{s.t=Math.min(115,Math.max(-40,fromU(v)));render(skip)};
+$('temp').addEventListener('input',e=>{const v=e.target.valueAsNumber;if(Number.isFinite(v))setT(v,'temp')});
+$('temp').addEventListener('change',()=>render());
+$('tempr').addEventListener('input',e=>setT(+e.target.value,'tempr'));
+$('minus').addEventListener('click',()=>setT(Math.round(toU(s.t))-1));
+$('plus').addEventListener('click',()=>setT(Math.round(toU(s.t))+1));
+$('wind').addEventListener('input',e=>{s.w=+e.target.value/wk();render('wind')});
+$('hum').addEventListener('input',e=>{s.h=+e.target.value;render()});
+$('controls').addEventListener('change',e=>{if(e.target.type==='radio'){s[e.target.name]=e.target.value;render()}});
+window.runWear=advise;
+window.claude?.hot?.snapshot?.(()=>s);
+/* Live weather. Claude's artifact viewer blocks location and outside requests, so the button is hidden there. */
+const SNOW=[71,73,75,77,85,86],HEAVY=[63,65,67,81,82,95,96,99],LIGHT=[51,53,55,56,57,61,66,80]; // WMO weather codes
+function fromLive(c){
+ const {temperature_2m:t,wind_speed_10m:w,relative_humidity_2m:h,weather_code:code,cloud_cover:cc,is_day:day}=c||{};
+ if(![t,w,h,code,cc,day].every(Number.isFinite))throw new Error('Incomplete weather data');
+ return{t,w,h,sky:!day?'night':cc<=50?'sun':'cloud',wet:SNOW.includes(code)?'snow':HEAVY.includes(code)?'heavy':LIGHT.includes(code)?'light':'dry'};
+}
+async function locate(){
+ const say=m=>{$('livemsg').textContent=m};
+ $('locate').disabled=true;say('Finding your location…');
+ try{
+  const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:600000}));
+  say('Getting the weather…');
+  // Two decimals is about 1 km: plenty for weather, and more private.
+  const q=new URLSearchParams({latitude:pos.coords.latitude.toFixed(2),longitude:pos.coords.longitude.toFixed(2),current:'temperature_2m,relative_humidity_2m,is_day,weather_code,cloud_cover,wind_speed_10m',temperature_unit:'fahrenheit',wind_speed_unit:'mph'});
+  const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:AbortSignal.timeout(12000)});
+  if(!res.ok)throw new Error('Weather service error '+res.status);
+  const c=(await res.json()).current;
+  clean(fromLive(c));render();
+  say(`Filled in at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. You can still change anything below.`+(c.weather_code>=95?' Thunderstorm in the area: wait for it to pass.':''));
+ }catch(e){
+  say(e instanceof GeolocationPositionError
+   ?(e.code===1?'Location is blocked. Allow it in your browser and device settings, or enter the weather below.':'Your location could not be found. Try again, or enter the weather below.')
+   :'The weather could not be loaded. Try again, or enter it below.');
+ }finally{$('locate').disabled=false}
+}
+$('live').hidden=!!window.claude||window.top!==window||!navigator.geolocation||!window.isSecureContext;
+$('locate').addEventListener('click',locate);
+window.runWearLive=fromLive;
+const boot=d=>{clean(d);render()};
+render();
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);
+}
+</script>
+</body>
+</html>
