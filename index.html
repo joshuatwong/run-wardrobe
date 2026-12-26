@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>What to wear running</title>
-<meta name="claude:search" content="A running outfit calculator. Enter temperature, wind, humidity, sky, rain or snow, run type and whether you run hot or cold, and it lists what to wear from head to feet with reasons. Where the browser allows it, a button fills in live weather for the current location. Temperature and wind units switch separately. A large weather icon and small condition icons match the choices, beside track-red controls. Also: what to wear for a run, running clothes guide, dress-my-run tool.">
+<meta name="claude:search" content="A running outfit calculator. Enter temperature, wind, humidity, sky, rain or snow, run type and whether you run hot or cold, and it lists what to wear from head to feet in Canadian terms such as toque, mitts and runners. Where the browser allows it, a button fills in live weather for the current location. Temperature and wind units switch separately. A large weather icon and small condition icons match the choices, beside track-red controls. Also: what to wear for a run, running clothes guide, dress-my-run tool.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
@@ -57,7 +57,6 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hi);cursor:
 #list li{border-top:1.5px solid var(--rule);padding:14px 0 18px;display:grid;align-content:start}
 #list h3{font-size:25px}
 #list small{font-size:14px;color:var(--soft);font-weight:600}
-#list p{color:var(--soft);margin-top:3px}
 #why{border-top:1.5px solid var(--rule)}
 .row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;padding:7px 0}
 .row div{height:20px;position:relative;background:var(--rule);border-radius:3px}
@@ -143,7 +142,7 @@ function advise(s){
  const eff=EFFORT[s.run],pref={cold:-6,normal:0,hot:6}[s.pref];
  const D=feels+sun+wet+eff+pref, E=feels+wet+pref+eff*.3+sun/2;
  const L=[],o={};
- const add=(slot,name,why)=>L.push({slot,name,why});
+ const add=(slot,name)=>L.push({slot,name});
 
  o.shell=(s.wet==='light'&&D<62)?'rain':(s.wet==='heavy'&&D<70)?'rain':(snow&&D<52)?'snow':(s.w>=15&&D<52)||D<22?'wind':'';
  o.mid=D<38&&!(o.shell&&D>=30);
@@ -155,32 +154,28 @@ function advise(s){
  o.neck=E<24&&o.head!=='balaclava';
  o.glasses=s.sky==='sun'; o.lamp=night;
 
- if(o.head==='balaclava')add('Head','Beanie and balaclava','Covers cheeks, nose and ears, where frostbite starts.');
- if(o.head==='beanie')add('Head','Beanie','Thin and wicking. Pocket it if you overheat.');
- if(o.head==='band')add('Head','Ear warmer headband','Protects your ears but lets heat escape.');
- if(o.cap)add('Head',o.head?'Brimmed cap under the headband':'Light cap',rain||snow?'The brim keeps '+(snow?'snow':'rain')+' out of your eyes.':'Shades your face and soaks up sweat.');
- if(o.glasses)add('Eyes','Sunglasses',snow?'Fresh snow reflects a lot of glare.':'Cuts glare and squinting.');
- if(o.neck)add('Neck','Neck gaiter','Pull it over your mouth when the air stings.');
- add(o.mid||o.shell?'Base layer':'Top',{singlet:'Singlet or tank',tee:'Short-sleeve tee',long:'Light long-sleeve top',warm:'Warm long-sleeve base layer'}[o.base],
-  {singlet:'As little fabric as you are happy in. Light colors help in sun.',tee:'Technical fabric, not cotton.',long:'Push the sleeves up once you warm up.',warm:'Close-fitting merino or brushed synthetic, never cotton.'}[o.base]);
- if(o.mid)add('Mid layer',D<12?'Fleece half-zip':'Light half-zip','The zip lets you dump heat without stopping.');
- if(o.shell==='rain')add('Outer layer',s.wet==='heavy'?'Waterproof running jacket':'Water-resistant jacket',s.wet==='heavy'?'Taped seams and a hood. Breathability matters as much as waterproofing.':'Enough for showers, and it breathes better than a full waterproof.');
- if(o.shell==='snow')add('Outer layer','Water-resistant shell','Stops snow melting into your layers.');
- if(o.shell==='wind')add('Outer layer',D<35?'Windproof jacket':'Wind vest or light jacket',s.w>=15?'Wind strips heat quickly. Head out into it and come home with it behind you.':'Traps warmth over your layers in deep cold.');
- if(o.hands)add('Hands',{light:'Light gloves',thick:'Insulated gloves',mitts:'Mittens over liner gloves'}[o.hands],{light:'Easy to stash when your hands warm up.',thick:'Fingers cool fast even when your core is warm.',mitts:'Fingers sharing space stay warmer.'}[o.hands]+(rain?' Pick a water-resistant pair.':''));
- add('Legs',{shorts:'Shorts',capri:'Three-quarter tights',tights:'Full tights',thermal:'Thermal tights',double:'Thermal tights and wind pants'}[o.bottom],
-  {shorts:rain?'Bare skin dries faster than wet fabric.':'Your legs make plenty of their own heat.',capri:'Shorts also work if your knees do not mind the cold.',tights:rain?'Snug fabric will not flap or sag when wet.':'Keeps knees and calves warm.',thermal:'Brushed lining. A wind-blocking front panel is ideal.',double:'Two layers, with windproof briefs or a liner underneath.'}[o.bottom]);
- add('Socks',E<34?'Merino crew socks':rain||snow?'Thin merino socks':'Light synthetic socks',E<34?'Cover the gap between tights and shoes.':rain||snow?'Merino stays warm when wet. Thick socks just hold water.':'Wicking fabric prevents blisters.');
+ if(o.head==='balaclava')add('Head','Toque and balaclava');
+ if(o.head==='beanie')add('Head','Toque');
+ if(o.head==='band')add('Head','Ear warmer headband');
+ if(o.cap)add('Head',o.head?'Ball cap under the headband':'Ball cap');
+ if(o.glasses)add('Eyes','Sunglasses');
+ if(o.neck)add('Neck','Neck warmer');
+ add(o.mid||o.shell?'Base layer':'Top',{singlet:'Singlet or tank top',tee:'T-shirt',long:'Light long-sleeved shirt',warm:'Warm long-sleeved base layer'}[o.base]);
+ if(o.mid)add('Mid layer',D<12?'Fleece half-zip':'Light half-zip');
+ if(o.shell==='rain')add('Outer layer',s.wet==='heavy'?'Waterproof running jacket':'Water-resistant jacket');
+ if(o.shell==='snow')add('Outer layer','Water-resistant shell');
+ if(o.shell==='wind')add('Outer layer',D<35?'Windproof jacket':'Wind vest or light windbreaker');
+ if(o.hands)add('Hands',{light:'Light gloves',thick:'Insulated gloves',mitts:'Mitts over liner gloves'}[o.hands]+(rain?' (water-resistant)':''));
+ add('Legs',{shorts:'Shorts',capri:'Three-quarter tights',tights:'Full tights',thermal:'Thermal tights',double:'Thermal tights and wind pants'}[o.bottom]);
+ add('Socks',E<34?'Merino crew socks':rain||snow?'Thin merino socks':'Light synthetic socks');
  const icy=snow||(rain&&s.t<=34);
- add('Shoes',icy?'Trail shoes, or road shoes with traction cleats':s.run==='trail'?'Trail shoes':s.run==='race'?'Race shoes you have already run in':s.run==='tempo'||s.run==='intervals'?'Light, responsive trainers':s.run==='long'?'Your most cushioned trainers':'Everyday trainers',
-  icy?'Grip matters more than weight today.':rain?'Check the tread, and avoid mesh-heavy pairs in puddles.':s.run==='trail'?'Lugs for grip and a firmer toe.':s.run==='race'?'Nothing new on race day.':s.run==='long'?'Comfort counts most late in the run.':'Standard mesh uppers are fine.');
- if(night)add('Be seen','Headlamp and reflective vest','Put reflective bands on ankles or wrists too: movement is what drivers notice.');
- if(s.sky==='sun'&&s.t>=45||s.sky==='sun'&&snow)add('Skin','Sunscreen','Broad spectrum, SPF 30 or higher, on face, ears and neck.');
- if(rain||s.run==='long'||s.run==='race'||feels>=80)add('Skin','Anti-chafe balm','Thighs, underarms and anywhere a seam or bra band rubs.');
- if(s.run==='long'||feels>=78)add('Carry','Water'+(s.run==='long'?' and fuel':''),feels>=78?'Drink early in this heat, and add electrolytes past an hour.':'A belt or soft flask. Take some fuel if you will be out beyond 75 to 90 minutes.');
- if(s.run==='race'&&D<74)add('Before the start','Old layer you can throw away','Stay warm in the corral, then drop it at the gun.');
- if(s.run==='intervals'&&D<66)add('Between reps','Extra warm layer','You cool down fast while standing around. Leave it by the track.');
- if(rain||snow||(feels<32))add('Afterwards','Dry clothes to change into','You chill quickly once you stop, so change right away.');
+ add('Shoes',icy?'Trail runners, or road runners with ice cleats':s.run==='trail'?'Trail runners':s.run==='race'?'Race runners you have already broken in':s.run==='tempo'||s.run==='intervals'?'Light, responsive runners':s.run==='long'?'Your most cushioned runners':'Everyday runners');
+ if(night)add('Be seen','Headlamp and reflective vest');
+ if(s.sky==='sun'&&(s.t>=45||snow))add('Skin','Sunscreen');
+ if(rain||s.run==='long'||s.run==='race'||feels>=80)add('Skin','Anti-chafe balm');
+ if(s.run==='long'||feels>=78)add('Carry','Water'+(s.run==='long'?' and fuel':''));
+ if(s.run==='race'&&D<74)add('Before the start','Old layer you can throw away');
+ if(s.run==='intervals'&&D<66)add('Between reps','Extra warm layer');
 
  const A=[],T=x=>fmt(x);
  if(feels<=-18)A.push(`It feels like ${T(feels)}. Exposed skin can get frostbite in about 30 minutes or less. The treadmill is a good choice today.`);
@@ -269,14 +264,14 @@ function render(skip){
  $('windo').textContent=windText();
  $('hum').value=s.h;$('humo').textContent=s.h+'%';
  for(const g of ['u','wu',...G.map(g=>g[0])])$(g+'-'+s[g]).checked=true;
- const top=o.shell?({rain:'Rain jacket',snow:'Shell',wind:r.D<35?'Windproof jacket':'Wind vest'}[o.shell]):o.mid?'Two layers':{singlet:'Singlet',tee:'Tee',long:'Long sleeves',warm:'Warm long sleeves'}[o.base];
+ const top=o.shell?({rain:'Rain jacket',snow:'Shell',wind:r.D<35?'Windproof jacket':'Wind vest'}[o.shell]):o.mid?'Two layers':{singlet:'Singlet',tee:'T-shirt',long:'Long sleeves',warm:'Warm long sleeves'}[o.base];
  const bits=[top,{shorts:'shorts',capri:'three-quarter tights',tights:'tights',thermal:'thermal tights',double:'wind pants'}[o.bottom]];
- if(o.hands)bits.push({light:'light gloves',thick:'warm gloves',mitts:'mittens'}[o.hands]);
+ if(o.hands)bits.push({light:'light gloves',thick:'warm gloves',mitts:'mitts'}[o.hands]);
  $('headline').textContent=bits.length>2?`${bits[0]}, ${bits[1]} and ${bits[2]}`:bits.join(' and ');
  $('sub').textContent=`Feels like ${fmt(r.feels)}. Dress for ${fmt(r.D)} once you are moving.`;
  scene();
  $('alerts').innerHTML=r.A.map(a=>`<p>${a}</p>`).join('');
- $('list').innerHTML=r.L.map(i=>`<li><small>${i.slot}</small><h3>${i.name}</h3><p>${i.why}</p></li>`).join('');
+ $('list').innerHTML=r.L.map(i=>`<li><small>${i.slot}</small><h3>${i.name}</h3></li>`).join('');
  $('whyh').textContent=`Why dress for ${fmt(r.D)}`;
  // Cumulative values are rounded first, so the shown steps always add up.
  let c=0;const R=f=>Math.round(toU(f)),rows=[];
