@@ -194,9 +194,9 @@ function advise(s){
  o.neck=E<24&&o.head!=='balaclava';
  o.glasses=s.sky==='sun'; o.lamp=night;
 
- if(o.head==='balaclava')add('Head','Toque and balaclava','balaclava');
- if(o.head==='beanie')add('Head','Toque','toque');
- if(o.head==='band')add('Head','Ear warmer headband','band');
+ if(o.head==='balaclava')add('Head','Toque and balaclava','cap');
+ if(o.head==='beanie')add('Head','Toque','cap');
+ if(o.head==='band')add('Head','Ear warmer headband','cap');
  if(o.cap)add('Head',o.head?'Cap under the headband':'Cap','cap');
  if(o.glasses)add('Eyes','Sunglasses','shades');
  if(o.neck)add('Neck','Neck warmer','neck');
@@ -258,12 +258,9 @@ const LONG='M18 9c2 4 10 4 12 0l7 3c2 1 3 3 3.500 5L44 37l-6 1.500-4-16V40H14V22
 const GLOVE='M16 40V29l-6-7c-2-3 1.500-5 3.500-3l4.500 4V13a2.500 2.500 0 0 1 5 0V10a2.500 2.500 0 0 1 5 0v2a2.500 2.500 0 0 1 5 0v5a2.250 2.250 0 0 1 4.500 0V29c0 4-2.500 5-2.500 8v3z';
 const VEST='M18 8h12l3 4c0 5 1 8 4 10v18H11V22c3-2 4-5 4-10z';
 const TIGHTS='M15 5h18l1.500 38h-6L24 15l-4.500 28h-6z';
-const SHOE='M6 17c3 2 7 1 9-3l12 10c3 2 7 3 11 4 4 1 6 3 6 7v1a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z', LACE='M5.500 34H44M20 18l-3.500 4M24 21.300l-3.500 4M28 24.600l-3 3.700';
+const SHOE='M5.500 20.500c-.6-2.500 1.800-3.500 3.300-1.800 2 2.300 5 2.800 8.200.8L20 17.200c1-.7 2.200-.6 3 .2l6 6c3 3 7.500 3.800 12 5 2.800.8 4.500 2.200 4.800 4.300.3 3-2.500 4.300-5.500 4.300C32 37 26 38.500 18 38.500H8c-3.500 0-5.500-1.500-5.300-4.500.1-2 1.500-3 2-5 .8-3 1.300-5.500.8-8.500z', LACE='M2.900 32.500c6 1.500 10-.5 16 .5 9 1.500 17 1 26.700-.8M22.500 20.700l-3 2.500M25.600 23.700l-3 2.500M28.900 26.500l-2.600 2.300M12 31.500l3-6M16.500 31.700l2.300-4.500';
 const WEAR={
- toque:['M11 29C11 17 16 11 24 11s13 6 13 18v0h2v8H9v-8zM24 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z','M9 29h30M17 29v8M24 29v8M31 29v8'],
- balaclava:['M11 41V21a13 13 0 0 1 26 0v20c-7 3-19 3-26 0z','M19 18h10a4.500 4.500 0 0 1 0 9H19a4.500 4.500 0 0 1 0-9zM21 34h6'],
- band:['M8 19v10c0 3 7 5 16 5s16-2 16-5V19c0 3-7 5-16 5S8 22 8 19z','M8 19c0-3 7-5 16-5s16 2 16 5M21 24c2 3 2 7 0 10M27 24c-2 3-2 7 0 10'],
- cap:['M8 30c0-11 6-17 14-17s14 6 14 17zM22 30h14c5 0 8 2 8 4-7 1.500-16 0-22-4z','M22 13v-1.500M22 13c-4 4-5 10-5 17'],
+ cap:['M7 30C6 19 12 12 22 12c9 0 14.500 6 14.500 15.500 5 .3 8.500 2.500 9.500 5.500-4 .8-7-.7-12-1.200-5-.5-9 .7-14 .2-5-.3-9-.8-13-2z','M22 12v-1.800M22 12c-4.500 4-6.500 11-6 19M22 12c5 3 8 8 8.500 14.300M20 32c4-4 10-5.500 16.500-4.500'],
  shades:['M7 19h14v4a7 7 0 0 1-14 0zM27 19h14v4a7 7 0 0 1-14 0z','M4 18.500l3 .5M44 18.500l-3 .5M21 21c2-1.500 4-1.500 6 0'],
  neck:['M14 13v13c-1 3-4 5-4 9 6 5 22 5 28 0 0-4-3-6-4-9V13c0 4.500-20 4.500-20 0z','M14 13c0-4.500 20-4.500 20 0M15 22c5 3 12 3 17 0M12 31c6 4 15 4 22 0'],
  singlet:['M16 8h4c0 6 2 9 4 9s4-3 4-9h4v7c0 4 2 7 5 8v18H11V23c3-1 5-4 5-8z','M11 37h26'],
@@ -285,9 +282,9 @@ const WEAR={
  sock:['M18 14h13v11c0 3-1 5-3 7l-8 7.500c-6 5-14-2-8.500-7.500l6.500-7z','M18 18.500h13M31 24.500c-4 0-6.500 3-5 8.500'],
  crew:['M18 5h13v20c0 3-1 5-3 7l-8 7.500c-6 5-14-2-8.500-7.500l6.500-7z','M18 10h13M18 14h13M31 24.500c-4 0-6.500 3-5 8.500'],
  shoe:[SHOE,LACE],
- cushion:[SHOE,LACE+'M10 37h28'],
- fast:[SHOE,LACE+'M31 33.500l3.500-6M26 33.500l2-3'],
- trail:[SHOE,LACE+'M11 40v3M18 40v3M25 40v3M32 40v3M38 40v3'],
+ cushion:[SHOE,LACE+'M8 35.600h13'],
+ fast:[SHOE,LACE],
+ trail:[SHOE,LACE+'M9 38.500v2.800M15 38.500v2.800M21 38.400v2.800M27.500 38v2.800M34 37.400v2.800'],
  seen:[VEST,'M24 8v20M11 28h26M11 33h26'],
  sunscreen:['M16 7h16l-1.500 27h-13zM18 34h12v7H18z','M24 16a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM24 12.500v-1M24 28.500v-1M16.500 20h1.500M30 20h1.500'],
  balm:['M16 22h16v19H16zM19 22v-8c0-5 10-7 10-2v10z','M16 27h16'],
@@ -307,7 +304,7 @@ function weather(){
  return back+`<g transform="translate(0 -2.500)">${cloud}</g><g transform="translate(0 -.8)">${fall}</g>`;
 }
 
-let shown=null;
+let shown=null,storm=false; // storm: reported by live weather, until the sky or rain is changed by hand
 function render(skip){
  const r=advise(s),o=r.o;
  $('temp').min=$('tempr').min=Math.round(toU(-40));$('temp').max=$('tempr').max=Math.round(toU(115));
@@ -329,7 +326,7 @@ function render(skip){
  $('stats').innerHTML=[['Actual',fmt(s.t)],['Feels like',fmt(r.feels)],['Wind',windText()],['Humidity',Math.round(s.h)+'%']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('nowt').textContent=said;
  if($('said').textContent!==said)$('said').textContent=said;
- $('alerts').innerHTML=r.A.map(a=>`<p>${a}</p>`).join('');
+ $('alerts').innerHTML=(storm?['Thunderstorm in the area. Wait for it to pass.']:[]).concat(r.A).map(a=>`<p>${a}</p>`).join('');
  // Rebuild the outfit only when it changes, and fade in just the new items.
  const key=i=>i.slot+i.name,next=r.L.map(key);
  if(next.join()!==shown?.join()){
@@ -354,7 +351,7 @@ $('minus').addEventListener('click',()=>setT(Math.round(toU(s.t))-1));
 $('plus').addEventListener('click',()=>setT(Math.round(toU(s.t))+1));
 $('wind').addEventListener('input',e=>{s.w=+e.target.value/wk();render('wind')});
 $('hum').addEventListener('input',e=>{s.h=+e.target.value;render()});
-$('controls').addEventListener('change',e=>{if(e.target.type==='radio'){s[e.target.name]=e.target.value;render()}});
+$('controls').addEventListener('change',e=>{if(e.target.type==='radio'){if(/sky|wet/.test(e.target.name))storm=false;s[e.target.name]=e.target.value;render()}});
 window.runWear=advise;
 window.claude?.hot?.snapshot?.(()=>s);
 /* Live weather. Claude's artifact viewer blocks location and outside requests, so the button is hidden there. */
@@ -375,8 +372,8 @@ async function locate(){
   const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw new Error('Weather service error '+res.status);
   const c=(await res.json()).current;
-  clean(fromLive(c));render();
-  say(`Filled in at ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}. You can still change anything below.`+(c.weather_code>=95?' Thunderstorm in the area: wait for it to pass.':''));
+  clean(fromLive(c));storm=c.weather_code>=95;render();
+  say(`Last refreshed: ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`);
  }catch(e){
   say(e instanceof GeolocationPositionError
    ?(e.code===1?'Location is blocked. Allow it in your browser and device settings, or enter the weather below.':'Your location could not be found. Try again, or enter the weather below.')
