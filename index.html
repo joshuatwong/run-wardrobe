@@ -194,9 +194,9 @@ function advise(s){
  o.neck=E<24&&o.head!=='balaclava';
  o.glasses=s.sky==='sun'; o.lamp=night;
 
- if(o.head==='balaclava')add('Head','Toque and balaclava','cap');
- if(o.head==='beanie')add('Head','Toque','cap');
- if(o.head==='band')add('Head','Ear warmer headband','cap');
+ if(o.head==='balaclava')add('Head','Toque and balaclava','balaclava');
+ if(o.head==='beanie')add('Head','Toque','toque');
+ if(o.head==='band')add('Head','Ear warmer headband','band');
  if(o.cap)add('Head',o.head?'Cap under the headband':'Cap','cap');
  if(o.glasses)add('Eyes','Sunglasses','shades');
  if(o.neck)add('Neck','Neck warmer','neck');
@@ -260,6 +260,9 @@ const VEST='M18 8h12l3 4c0 5 1 8 4 10v18H11V22c3-2 4-5 4-10z';
 const TIGHTS='M15 5h18l1.500 38h-6L24 15l-4.500 28h-6z';
 const SHOE='M5.500 20.500c-.6-2.500 1.800-3.500 3.300-1.800 2 2.300 5 2.800 8.200.8L20 17.200c1-.7 2.200-.6 3 .2l6 6c3 3 7.500 3.800 12 5 2.800.8 4.500 2.200 4.800 4.300.3 3-2.500 4.300-5.500 4.300C32 37 26 38.500 18 38.500H8c-3.500 0-5.500-1.500-5.300-4.500.1-2 1.500-3 2-5 .8-3 1.300-5.500.8-8.500z', LACE='M2.900 32.500c6 1.500 10-.5 16 .5 9 1.500 17 1 26.700-.8M22.500 20.700l-3 2.500M25.600 23.700l-3 2.500M28.900 26.500l-2.600 2.300M12 31.500l3-6M16.500 31.700l2.300-4.500';
 const WEAR={
+ toque:['M11 29C11 17 16 11 24 11s13 6 13 18v0h2v8H9v-8zM24 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z','M9 29h30M17 29v8M24 29v8M31 29v8'],
+ balaclava:['M11 41V21a13 13 0 0 1 26 0v20c-7 3-19 3-26 0z','M19 18h10a4.500 4.500 0 0 1 0 9H19a4.500 4.500 0 0 1 0-9zM21 34h6'],
+ band:['M8 19v10c0 3 7 5 16 5s16-2 16-5V19c0 3-7 5-16 5S8 22 8 19z','M8 19c0-3 7-5 16-5s16 2 16 5M21 24c2 3 2 7 0 10M27 24c-2 3-2 7 0 10'],
  cap:['M7 30C6 19 12 12 22 12c9 0 14.500 6 14.500 15.500 5 .3 8.500 2.500 9.500 5.500-4 .8-7-.7-12-1.200-5-.5-9 .7-14 .2-5-.3-9-.8-13-2z','M22 12v-1.800M22 12c-4.500 4-6.500 11-6 19M22 12c5 3 8 8 8.500 14.300M20 32c4-4 10-5.500 16.500-4.500'],
  shades:['M7 19h14v4a7 7 0 0 1-14 0zM27 19h14v4a7 7 0 0 1-14 0z','M4 18.500l3 .5M44 18.500l-3 .5M21 21c2-1.500 4-1.500 6 0'],
  neck:['M14 13v13c-1 3-4 5-4 9 6 5 22 5 28 0 0-4-3-6-4-9V13c0 4.500-20 4.500-20 0z','M14 13c0-4.500 20-4.500 20 0M15 22c5 3 12 3 17 0M12 31c6 4 15 4 22 0'],
