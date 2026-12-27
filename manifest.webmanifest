@@ -3,8 +3,8 @@
   "short_name": "What to wear",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#17352e",
-  "theme_color": "#17352e",
+  "background_color": "#134074",
+  "theme_color": "#134074",
   "icons": [
     {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
