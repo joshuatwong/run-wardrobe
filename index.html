@@ -44,6 +44,7 @@ h1{font-size:17px;font-weight:600}
 #place{font-weight:500}#livemsg{color:#c0d5ea}
 
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:28px 48px}
+#trip{margin:6px 0 0;font-size:16px}#trip:empty{display:none}
 #alerts:not(:empty){display:grid;gap:8px;margin-top:16px}
 #alerts p{background:var(--warn);border-radius:10px;padding:12px 14px;font-size:15px}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));column-gap:32px;margin-top:14px;list-style:none}
@@ -124,6 +125,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
  <section id="outfit">
   <h2>Wear this</h2>
   <p id="said" class="sr" aria-live="polite"></p>
+  <p id="trip" role="status"></p>
   <div id="alerts" role="status"></div>
   <ul id="list"></ul>
   <details id="why"><summary>Why this outfit?</summary>
@@ -153,6 +155,7 @@ const G=[
  ['sky','Sky',[['sun','Sunny'],['cloud','Cloudy'],['night','Night']]],
  ['wet','Rain or snow',[['dry','Dry'],['light','Light rain'],['heavy','Heavy rain'],['snow','Snow']]],
  ['run','Type of run',[['easy','Easy'],['long','Long'],['tempo','Tempo'],['intervals','Intervals'],['race','Race'],['trail','Trail']]],
+ ['len','How long',[['1.5','1.5 h'],['2','2 h'],['3','3 h'],['4','4 h']]],
  ['pref','You usually feel',[['cold','Cold'],['normal','Average'],['hot','Hot']]]
 ];
 const EFFORT={easy:10,long:9,tempo:15,intervals:12,race:17,trail:10};
@@ -173,7 +176,8 @@ function heat(t,h){
  return x-t;
 }
 
-function advise(s){
+// others: advice for the other hours of a long run. They can add gear for rain, snow, dark and sun; warmth comes from s.
+function advise(s,others=[]){
  const wc=chill(s.t,s.w),hi=Math.min(heat(s.t,s.h),Math.max(0,140-s.t)),feels=s.t+wc+hi;
  const rain=s.wet==='light'||s.wet==='heavy',snow=s.wet==='snow',night=s.sky==='night';
  const sun=s.sky==='sun'?(s.wet==='dry'?6:2):0;
@@ -181,18 +185,21 @@ function advise(s){
  const wet=-({dry:0,light:4,heavy:7,snow:2}[s.wet])*wetF;
  const eff=EFFORT[s.run],pref={cold:-6,normal:0,hot:6}[s.pref];
  const D=feels+sun+wet+eff+pref, E=feels+wet+pref+eff*.3+sun/2;
- const L=[],o={};
+ const L=[],o={},some=f=>others.some(x=>x.o[f]);
  const add=(slot,name,icon)=>L.push({slot,name,icon});
 
  o.shell=(s.wet==='light'&&D<62)?'rain':(s.wet==='heavy'&&D<70)?'rain':(snow&&D<52)?'snow':(s.w>=15&&D<52)||D<22?'wind':'';
+ o.shell=['rain','snow','wind'].find(k=>o.shell===k||others.some(x=>x.o.shell===k))||'';
+ o.heavy=s.wet==='heavy'||some('heavy'); o.rain=rain||some('rain'); o.snow=snow||some('snow');
  o.mid=D<38&&!(o.shell&&D>=30);
  o.base=D>=70?'singlet':D>=57?'tee':D>=46?'long':'warm';
  o.bottom=D>=54?'shorts':D>=47?'capri':D>=30?'tights':D>=12?'thermal':'double';
  o.hands=E<16?'mitts':E<32?'thick':E<46?'light':'';
  o.head=E<8?'balaclava':E<34?'beanie':E<43?'band':'';
- o.cap=!o.head||o.head==='band'?(rain||snow||(s.sky==='sun'&&feels>=50)):false;
+ o.capDay=rain||snow||(s.sky==='sun'&&feels>=50)||some('capDay');
+ o.cap=(!o.head||o.head==='band')&&o.capDay;
  o.neck=E<24&&o.head!=='balaclava';
- o.glasses=s.sky==='sun'; o.lamp=night;
+ o.glasses=s.sky==='sun'||some('glasses'); o.lamp=night||some('lamp');
 
  if(o.head==='balaclava')add('Head','Toque and balaclava','balaclava');
  if(o.head==='beanie')add('Head','Toque','toque');
@@ -202,34 +209,60 @@ function advise(s){
  if(o.neck)add('Neck','Neck warmer','neck');
  add(o.mid||o.shell?'Base layer':'Top',{singlet:'Singlet or tank top',tee:'T-shirt',long:'Light long-sleeved shirt',warm:'Warm long-sleeved base layer'}[o.base],o.base);
  if(o.mid)add('Mid layer',D<12?'Fleece half-zip':'Light half-zip','zip');
- if(o.shell==='rain')add('Outer layer',s.wet==='heavy'?'Waterproof running jacket':'Water-resistant jacket','hood');
+ if(o.shell==='rain')add('Outer layer',o.heavy?'Waterproof running jacket':'Water-resistant jacket','hood');
  if(o.shell==='snow')add('Outer layer','Water-resistant shell','hood');
  if(o.shell==='wind')add('Outer layer',D<35?'Windproof jacket':'Wind vest or light windbreaker',D<35?'jacket':'vest');
- if(o.hands)add('Hands',{light:'Light gloves',thick:'Insulated gloves',mitts:'Mitts over liner gloves'}[o.hands]+(rain?' (water-resistant)':''),{light:'gloves',thick:'insulated',mitts:'mitts'}[o.hands]);
+ if(o.hands)add('Hands',{light:'Light gloves',thick:'Insulated gloves',mitts:'Mitts over liner gloves'}[o.hands]+(o.rain?' (water-resistant)':''),{light:'gloves',thick:'insulated',mitts:'mitts'}[o.hands]);
  add('Legs',{shorts:'Shorts',capri:'Three-quarter tights',tights:'Full tights',thermal:'Thermal tights',double:'Thermal tights and wind pants'}[o.bottom],o.bottom==='double'?'pants':o.bottom);
- add('Socks',E<34?'Merino crew socks':rain||snow?'Thin merino socks':'Light synthetic socks',E<34?'crew':'sock');
- const icy=snow||(rain&&s.t<=34);
+ add('Socks',E<34?'Merino crew socks':o.rain||o.snow?'Thin merino socks':'Light synthetic socks',E<34?'crew':'sock');
+ const icy=o.icy=snow||(rain&&s.t<=34)||some('icy');
+ o.screen=s.sky==='sun'&&(s.t>=45||snow)||some('screen'); o.hot=feels>=80||some('hot'); o.thirst=feels>=78||some('thirst');
  add('Shoes',icy?'Trail runners, or road runners with ice cleats':s.run==='trail'?'Trail runners':s.run==='race'?'Race runners you have already broken in':s.run==='tempo'||s.run==='intervals'?'Light, responsive runners':s.run==='long'?'Your most cushioned runners':'Everyday runners',icy||s.run==='trail'?'trail':s.run==='long'?'cushion':s.run==='easy'?'shoe':'fast');
- if(night)add('Be seen','Headlamp and reflective vest','seen');
- if(s.sky==='sun'&&(s.t>=45||snow))add('Skin','Sunscreen','sunscreen');
- if(rain||s.run==='long'||s.run==='race'||feels>=80)add('Skin','Anti-chafe balm','balm');
- if(s.run==='long'||feels>=78)add('Carry','Water'+(s.run==='long'?' and fuel':''),'water');
+ if(o.lamp)add('Be seen','Headlamp and reflective vest','seen');
+ if(o.screen)add('Skin','Sunscreen','sunscreen');
+ if(o.rain||s.run==='long'||s.run==='race'||o.hot)add('Skin','Anti-chafe balm','balm');
+ if(s.run==='long'||o.thirst)add('Carry','Water'+(s.run==='long'?' and fuel':''),'water');
  if(s.run==='race'&&D<74)add('Before the start','Old layer you can throw away','long');
  if(s.run==='intervals'&&D<66)add('Between reps','Extra warm layer','zip');
 
- const A=[],T=x=>fmt(x);
- if(feels<=-18)A.push(`It feels like ${T(feels)}. Exposed skin can get frostbite in about 30 minutes or less. The treadmill is a good choice today.`);
- else if(feels<=0)A.push(`It feels like ${T(feels)}. Cover all skin, stay close to home and keep it short.`);
- if(rain&&s.t<=34)A.push('Rain this close to freezing can turn to ice. Check the ground before you commit to pace.');
- else if(rain&&s.t<50)A.push('Cold rain chills you faster than dry snow. Plan a loop that lets you cut the run short.');
- if(snow&&s.t>40)A.push(`Snow is unusual at ${T(s.t)}. Check the temperature, or choose rain.`);
- if(feels>=103)A.push(`It feels like ${T(feels)}. Heat exhaustion and heat stroke are real risks. Run indoors or wait for a cooler hour.`);
- else if(feels>=88)A.push(`It feels like ${T(feels)}. Slow down, seek shade, and stop if you feel dizzy or chilled.`);
+ // Warnings cover every hour: the coldest, the hottest, and the coldest with rain.
+ const A=[],T=x=>fmt(x),all=[{s,feels},...others],lo=Math.min(...all.map(x=>x.feels)),hot=Math.max(...all.map(x=>x.feels));
+ const wetT=Math.min(...all.filter(x=>x.s.wet==='light'||x.s.wet==='heavy').map(x=>x.s.t)),snowT=Math.max(...all.filter(x=>x.s.wet==='snow').map(x=>x.s.t));
+ if(lo<=-18)A.push(`It feels like ${T(lo)}. Exposed skin can get frostbite in about 30 minutes or less. The treadmill is a good choice today.`);
+ else if(lo<=0)A.push(`It feels like ${T(lo)}. Cover all skin, stay close to home and keep it short.`);
+ if(wetT<=34)A.push('Rain this close to freezing can turn to ice. Check the ground before you commit to pace.');
+ else if(wetT<50)A.push('Cold rain chills you faster than dry snow. Plan a loop that lets you cut the run short.');
+ if(snowT>40)A.push(`Snow is unusual at ${T(snowT)}. Check the temperature, or choose rain.`);
+ if(hot>=103)A.push(`It feels like ${T(hot)}. Heat exhaustion and heat stroke are real risks. Run indoors or wait for a cooler hour.`);
+ else if(hot>=88)A.push(`It feels like ${T(hot)}. Slow down, seek shade, and stop if you feel dizzy or chilled.`);
  const steps=[[s.t,'Air temperature'],[wc,'Wind'],[hi,'Humidity'],[sun,'Sun'],[wet,snow?'Snow':'Rain'],[eff,{easy:'Easy effort',long:'Long run effort',tempo:'Tempo effort',intervals:'Interval effort',race:'Race effort',trail:'Trail effort'}[s.run]],[pref,s.pref==='hot'?'You run hot':'You run cold']];
- return{L,A,o,D,feels,steps};
+ return{L,A,o,D,feels,steps,s};
 }
 
-let s={t:38,w:10,h:60,sky:'sun',wet:'dry',run:'easy',pref:'normal',u:'C',wu:'kmh'};
+/* A long run: one outfit for every hour from now to the end. hours: later forecast points {at,t,w,h,sky,wet,storm}. */
+function trip(s,hours,now){
+ const end=now+s.len*36e5,later=hours.filter(x=>x.at>now&&x.at<=end+18e5); // the hour nearest the end counts
+ if(!later.length)return{...advise(s),changes:[]};
+ const each=[s,...later.map(x=>({...s,...x}))].map(x=>advise(x)),cold=each.reduce((a,b)=>b.D<a.D?b:a);
+ const r=advise(cold.s,each.filter(x=>x!==cold));
+ if(cold!==each[0])r.steps[0][1]='Air at '+clock(cold.s.at);
+ const by=x=>x.at>end-9e5?'by the end':'by about '+clock(x.at),from=x=>x.at>end-9e5?'near the end':'from about '+clock(x.at);
+ const changes=[],far=k=>later.reduce((a,b)=>Math.abs(b[k]-s[k])>Math.abs(a[k]-s[k])?b:a);
+ const t=far('t'),w=far('w');
+ if(Math.abs(t.t-s.t)>=5)changes.push(`${t.t>s.t?'Warms':'Cools'} to ${fmt(t.t)} ${by(t)}`);
+ if(w.w-s.w>=8)changes.push(`Wind picks up to ${windText(w.w)} ${by(w)}`);
+ const worse=later.find(x=>x.wet!==s.wet&&x.wet!=='dry'&&!(s.wet==='heavy'&&x.wet==='light')),dry=later.findIndex((x,i)=>later.slice(i).every(y=>y.wet==='dry'));
+ if(worse)changes.push(`${{light:'Light rain',heavy:'Heavy rain',snow:'Snow'}[worse.wet]} ${from(worse)}`);
+ else if(s.wet!=='dry'&&dry>=0)changes.push(`Dry ${from(later[dry])}`);
+ const sky=later.find(x=>x.sky!==s.sky&&(x.sky==='night'||s.sky==='night'||x.sky==='sun'));
+ if(sky)changes.push(`${sky.sky==='night'?'Dark':s.sky==='night'?'Daylight':'Sunny'} ${from(sky)}`);
+ r.changes=changes;r.storm=later.some(x=>x.storm);
+ r.feels=each[0].feels; // the top bar shows now
+ return r;
+}
+const clock=ms=>new Date(ms).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+
+let s={t:38,w:10,h:60,sky:'sun',wet:'dry',run:'easy',len:'2',pref:'normal',u:'C',wu:'kmh'};
 const KEY='run-wear-1';
 const clean=d=>{ // accept only known values
  if(!d||typeof d!=='object')return;
@@ -248,8 +281,8 @@ const radios=(k,opts)=>opts.map(([v,l])=>`<label><input type="radio" autocomplet
 $('tunits').innerHTML=radios('u',[['F','°F'],['C','°C']]);
 $('wunits').innerHTML=radios('wu',[['mph','mph'],['kmh','km/h']]);
 const wk=()=>s.wu==='mph'?1:1.609344;
-const windText=()=>{const n=Math.round(s.w*wk());return n?n+(s.wu==='mph'?' mph':' km/h'):'Calm'};
-const group=([k,l,o])=>`<fieldset><legend>${l}</legend><div class="opts" style="${o.length===4?"grid-template-columns:.7fr 1.1fr 1.2fr .75fr":`--n:3`}">${radios(k,o)}</div></fieldset>`;
+const windText=(w=s.w)=>{const n=Math.round(w*wk());return n?n+(s.wu==='mph'?' mph':' km/h'):'Calm'};
+const group=([k,l,o])=>`<fieldset id="g-${k}"><legend>${l}</legend><div class="opts" style="${k==='wet'?'grid-template-columns:.7fr 1.1fr 1.2fr .75fr':'--n:'+(k==='len'?4:3)}">${radios(k,o)}</div></fieldset>`;
 $('wet-group').innerHTML=G.slice(0,2).map(group).join('');
 $('run-group').innerHTML=G.slice(2).map(group).join('');
 
@@ -308,11 +341,13 @@ function weather(){
 }
 
 let shown=null,storm=false; // storm: reported by live weather, until the sky or rain is changed by hand
-let liveAt=0,live=''; // the weather as last loaded for a location, so its label goes away once the weather is edited
+let hours=[],liveAt=0,live=''; // the weather as last loaded for a location, so its label goes away once the weather is edited
 const sig=()=>[s.t,s.w,s.h,s.sky,s.wet].join();
 function render(skip){
  if(live&&live!==sig()){live='';$('place').textContent=$('livemsg').textContent=''}
- const r=advise(s),o=r.o;
+ const long=s.run==='long'&&!!live&&hours.length>0,r=long?trip(s,hours,Date.now()):advise(s),o=r.o;
+ $('g-len').hidden=!long;
+ const change=long?r.changes.map(x=>x+'.').join(' '):'';if($('trip').textContent!==change)$('trip').textContent=change;
  $('temp').min=$('tempr').min=Math.round(toU(-40));$('temp').max=$('tempr').max=Math.round(toU(115));
  if(skip!=='temp')$('temp').value=Math.round(toU(s.t));
  if(skip!=='tempr')$('tempr').value=Math.round(toU(s.t));
@@ -333,7 +368,7 @@ function render(skip){
  $('stats').innerHTML=[['Wind',windText()],['Humidity',Math.round(s.h)+'%']].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
  $('nowt').textContent=said;
  if($('said').textContent!==said)$('said').textContent=said;
- $('alerts').innerHTML=(storm?['Thunderstorm in the area. Wait for it to pass.']:[]).concat(r.A).map(a=>`<p>${a}</p>`).join('');
+ $('alerts').innerHTML=(storm?['Thunderstorm in the area. Wait for it to pass.']:r.storm?['Thunderstorms are forecast during your run. Go another time, or cut it short.']:[]).concat(r.A).map(a=>`<p>${a}</p>`).join('');
  // Rebuild the outfit only when it changes, and fade in just the new items.
  const key=i=>i.slot+i.name,next=r.L.map(key);
  if(next.join()!==shown?.join()){
@@ -358,7 +393,7 @@ $('plus').addEventListener('click',()=>setT(Math.round(toU(s.t))+1));
 $('wind').addEventListener('input',e=>{s.w=+e.target.value/wk();render('wind')});
 $('hum').addEventListener('input',e=>{s.h=+e.target.value;render()});
 $('controls').addEventListener('change',e=>{if(e.target.type==='radio'){if(/sky|wet/.test(e.target.name))storm=false;s[e.target.name]=e.target.value;render()}});
-window.runWear=advise;
+window.runWear=advise;window.runWearTrip=trip;
 window.claude?.hot?.snapshot?.(()=>s);
 /* Live weather. Claude's artifact viewer blocks location and outside requests, so the button is hidden there. */
 const SNOW=[71,73,75,77,85,86],HEAVY=[63,65,67,81,82,95,96,99],LIGHT=[51,53,55,56,57,61,66,80]; // WMO weather codes
@@ -366,6 +401,15 @@ function fromLive(c){
  const {temperature_2m:t,wind_speed_10m:w,relative_humidity_2m:h,weather_code:code,cloud_cover:cc,is_day:day}=c||{};
  if(![t,w,h,code,cc,day].every(Number.isFinite))throw new Error('Incomplete weather data');
  return{t,w,h,sky:!day?'night':cc<=50?'sun':'cloud',wet:SNOW.includes(code)?'snow':HEAVY.includes(code)?'heavy':LIGHT.includes(code)?'light':'dry'};
+}
+/* The next few hours, for long runs. Hours with missing data are left out. */
+function fromHours(h){
+ const out=[];
+ (h?.time||[]).forEach((at,i)=>{try{
+  const x=fromLive(Object.fromEntries(Object.keys(h).map(k=>[k,h[k][i]])));
+  out.push({...x,t:Math.min(115,Math.max(-40,x.t)),w:Math.min(40,x.w),at:at*1000,storm:h.weather_code[i]>=95});
+ }catch{}});
+ return out;
 }
 /* Name of the nearest town for rounded coordinates, or the coordinates if the lookup fails. */
 async function placeName(lat,lon){
@@ -388,12 +432,13 @@ async function locate(auto){
   say('Getting the weather…');
   // Two decimals is about 1 km: plenty for weather, and more private.
   const lat=pos.coords.latitude.toFixed(2),lon=pos.coords.longitude.toFixed(2),place=placeName(lat,lon);
-  const q=new URLSearchParams({latitude:lat,longitude:lon,current:'temperature_2m,relative_humidity_2m,is_day,weather_code,cloud_cover,wind_speed_10m',temperature_unit:'fahrenheit',wind_speed_unit:'mph'});
+  const vars='temperature_2m,relative_humidity_2m,is_day,weather_code,cloud_cover,wind_speed_10m';
+  const q=new URLSearchParams({latitude:lat,longitude:lon,current:vars,hourly:vars,forecast_hours:7,timeformat:'unixtime',temperature_unit:'fahrenheit',wind_speed_unit:'mph'});
   const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw new Error('Weather service error '+res.status);
-  const c=(await res.json()).current;
+  const data=await res.json(),c=data.current;
   if(edited()){say('');return}
-  clean(fromLive(c));storm=c.weather_code>=95;live=sig();liveAt=Date.now();render();
+  clean(fromLive(c));storm=c.weather_code>=95;hours=fromHours(data.hourly);live=sig();liveAt=Date.now();render();
   const near='Near '+await place;
   if(!live)return; // edited by hand during the place lookup
   $('place').textContent=near;
