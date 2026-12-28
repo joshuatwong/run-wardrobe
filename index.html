@@ -136,12 +136,12 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
   <a id="now" href="#outfit"><span id="nowt"></span></a>
   <div>
    <div class="top"><label class="lab" for="temp">Temperature</label><div class="opts unit" id="tunits" role="radiogroup" aria-label="Temperature unit"></div></div>
-   <div class="temp"><button id="minus" aria-label="One degree colder">−</button><input id="temp" type="number" inputmode="text" step="1"><button id="plus" aria-label="One degree warmer">+</button></div>
-   <input id="tempr" type="range" step="1" aria-label="Temperature slider">
+   <div class="temp"><button id="minus" aria-label="One degree colder">−</button><input id="temp" type="number" autocomplete="off" inputmode="text" step="1"><button id="plus" aria-label="One degree warmer">+</button></div>
+   <input id="tempr" type="range" autocomplete="off" step="1" aria-label="Temperature slider">
   </div>
-  <div><div class="top"><label class="lab" for="wind">Wind <output id="windo"></output></label><div class="opts unit" id="wunits" role="radiogroup" aria-label="Wind unit"></div></div><input id="wind" type="range" min="0" step="1"></div>
+  <div><div class="top"><label class="lab" for="wind">Wind <output id="windo"></output></label><div class="opts unit" id="wunits" role="radiogroup" aria-label="Wind unit"></div></div><input id="wind" type="range" autocomplete="off" min="0" step="1"></div>
   <div id="wet-group"></div>
-  <div><label class="lab" for="hum">Humidity <output id="humo"></output></label><input id="hum" type="range" min="0" max="100" step="5"></div>
+  <div><label class="lab" for="hum">Humidity <output id="humo"></output></label><input id="hum" type="range" autocomplete="off" min="0" max="100" step="5"></div>
   <div id="run-group"></div>
  </section>
 </main>
@@ -229,8 +229,7 @@ function advise(s){
  return{L,A,o,D,feels,steps};
 }
 
-let s={t:38,w:10,h:60,sky:'sun',wet:'dry',run:'easy',pref:'normal',u:/^en-US|^en$/.test(navigator.language)?'F':'C'};
-s.wu=s.u==='F'?'mph':'kmh';
+let s={t:38,w:10,h:60,sky:'sun',wet:'dry',run:'easy',pref:'normal',u:'C',wu:'kmh'};
 const KEY='run-wear-1';
 const clean=d=>{ // accept only known values
  if(!d||typeof d!=='object')return;
@@ -239,12 +238,13 @@ const clean=d=>{ // accept only known values
  if(d.u==='F'||d.u==='C'){s.u=d.u;s.wu=d.u==='F'?'mph':'kmh'} // older saves had one shared unit
  if(d.wu==='mph'||d.wu==='kmh')s.wu=d.wu;
 };
-try{clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const load=()=>{try{clean(JSON.parse(localStorage.getItem(KEY)))}catch{}};
+load();
 const toU=f=>s.u==='F'?f:(f-32)*5/9, fromU=x=>s.u==='F'?x:x*9/5+32;
 const num=f=>{const n=Math.round(toU(f))||0;return n<0?'−'+-n:''+n};
 const fmt=f=>num(f)+'°'+s.u;
 
-const radios=(k,opts)=>opts.map(([v,l])=>`<label><input type="radio" name="${k}" id="${k}-${v}" value="${v}"><span>${l}</span></label>`).join('');
+const radios=(k,opts)=>opts.map(([v,l])=>`<label><input type="radio" autocomplete="off" name="${k}" id="${k}-${v}" value="${v}"><span>${l}</span></label>`).join('');
 $('tunits').innerHTML=radios('u',[['F','°F'],['C','°C']]);
 $('wunits').innerHTML=radios('wu',[['mph','mph'],['kmh','km/h']]);
 const wk=()=>s.wu==='mph'?1:1.609344;
@@ -400,6 +400,10 @@ async function locate(){
 $('locate').hidden=!!window.claude||window.top!==window||!navigator.geolocation||!window.isSecureContext;
 $('locate').addEventListener('click',locate);
 window.runWearLive=fromLive;
+// Browsers can put old values back into the controls on return to the page, and another tab can change
+// the saved settings. Reload and redraw in both cases, so the controls always match what the app uses.
+addEventListener('pageshow',()=>{load();render()});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){load();render()}});
 const boot=d=>{clean(d);render()};
 render();
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);
