@@ -308,7 +308,7 @@ function weather(){
 }
 
 let shown=null,storm=false; // storm: reported by live weather, until the sky or rain is changed by hand
-let live=''; // the weather as last loaded for a location, so its label goes away once the weather is edited
+let liveAt=0,live=''; // the weather as last loaded for a location, so its label goes away once the weather is edited
 const sig=()=>[s.t,s.w,s.h,s.sky,s.wet].join();
 function render(skip){
  if(live&&live!==sig()){live='';$('place').textContent=$('livemsg').textContent=''}
@@ -379,7 +379,8 @@ async function placeName(lat,lon){
  }catch{}
  return`${lat}°, ${lon}°`.replace(/-/g,'−');
 }
-async function locate(){
+async function locate(auto){
+ const start=sig(),edited=()=>auto&&sig()!==start; // an automatic load never replaces weather entered meanwhile
  const say=m=>{$('livemsg').textContent=m};
  $('locate').disabled=true;live='';$('place').textContent='';say('Finding your location…');
  try{
@@ -391,19 +392,30 @@ async function locate(){
   const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw new Error('Weather service error '+res.status);
   const c=(await res.json()).current;
-  clean(fromLive(c));storm=c.weather_code>=95;live=sig();render();
+  if(edited()){say('');return}
+  clean(fromLive(c));storm=c.weather_code>=95;live=sig();liveAt=Date.now();render();
   const near='Near '+await place;
   if(!live)return; // edited by hand during the place lookup
   $('place').textContent=near;
   say(`Last refreshed: ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`);
  }catch(e){
-  say(e instanceof GeolocationPositionError
+  if(edited())say('');
+  else say(e instanceof GeolocationPositionError
    ?(e.code===1?'Location is blocked. Allow it in your browser and device settings, or enter the weather below.':'Your location could not be found. Try again, or enter the weather below.')
    :'The weather could not be loaded. Try again, or enter it below.');
  }finally{$('locate').disabled=false}
 }
 $('locate').hidden=!!window.claude||window.top!==window||!navigator.geolocation||!window.isSecureContext;
-$('locate').addEventListener('click',locate);
+$('locate').addEventListener('click',()=>locate());
+/* Once location is allowed, load the weather without a tap. Never causes a permission prompt. */
+async function autoLocate(){
+ if($('locate').hidden||$('locate').disabled)return;
+ const start=sig();
+ try{if((await navigator.permissions.query({name:'geolocation'})).state!=='granted')return}catch{return}
+ if(!$('locate').disabled&&sig()===start)locate(true);
+}
+// On return to an open page, refresh weather older than 15 minutes, unless it was edited by hand.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&live&&Date.now()-liveAt>9e5)autoLocate()});
 window.runWearLive=fromLive;
 // Browsers can put old values back into the controls on return to the page, and another tab can change
 // the saved settings. Reload and redraw in both cases, so the controls always match what the app uses.
@@ -411,6 +423,8 @@ addEventListener('pageshow',()=>{load();render()});
 addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){load();render()}});
 const boot=d=>{clean(d);render()};
 render();
+// Going back to the page keeps what was there, including weather entered by hand.
+if(performance.getEntriesByType('navigation')[0]?.type!=='back_forward')autoLocate();
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);
 }
 </script>
