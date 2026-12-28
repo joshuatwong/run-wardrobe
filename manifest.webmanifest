@@ -1,6 +1,6 @@
 {
-  "name": "What to wear running",
-  "short_name": "What to wear",
+  "name": "Run Wardrobe",
+  "short_name": "Run Wardrobe",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#134074",
