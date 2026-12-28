@@ -308,7 +308,10 @@ function weather(){
 }
 
 let shown=null,storm=false; // storm: reported by live weather, until the sky or rain is changed by hand
+let live=''; // the weather as last loaded for a location, so its label goes away once the weather is edited
+const sig=()=>[s.t,s.w,s.h,s.sky,s.wet].join();
 function render(skip){
+ if(live&&live!==sig()){live='';$('place').textContent=$('livemsg').textContent=''}
  const r=advise(s),o=r.o;
  $('temp').min=$('tempr').min=Math.round(toU(-40));$('temp').max=$('tempr').max=Math.round(toU(115));
  if(skip!=='temp')$('temp').value=Math.round(toU(s.t));
@@ -378,7 +381,7 @@ async function placeName(lat,lon){
 }
 async function locate(){
  const say=m=>{$('livemsg').textContent=m};
- $('locate').disabled=true;$('place').textContent='';say('Finding your location…');
+ $('locate').disabled=true;live='';$('place').textContent='';say('Finding your location…');
  try{
   const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{timeout:15000,maximumAge:600000}));
   say('Getting the weather…');
@@ -388,8 +391,10 @@ async function locate(){
   const res=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{signal:AbortSignal.timeout(12000)});
   if(!res.ok)throw new Error('Weather service error '+res.status);
   const c=(await res.json()).current;
-  clean(fromLive(c));storm=c.weather_code>=95;render();
-  $('place').textContent='Near '+await place;
+  clean(fromLive(c));storm=c.weather_code>=95;live=sig();render();
+  const near='Near '+await place;
+  if(!live)return; // edited by hand during the place lookup
+  $('place').textContent=near;
   say(`Last refreshed: ${new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`);
  }catch(e){
   say(e instanceof GeolocationPositionError
